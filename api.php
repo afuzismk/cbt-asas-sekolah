@@ -20,8 +20,8 @@ ini_set('display_errors', 0);
 // >>> SESUAIKAN BAGIAN INI DENGAN DATA cPANEL HOSTING SEKOLAH ANDA <<<
 // ============================================================================
 $db_host = "localhost";
-$db_name = "nama_database_anda";      // Contoh: linx9577_asas
-$db_user = "username_database_anda";  // Contoh: linx9577_admin
+$db_name = "nama_database_anda";      // Contoh: lindb_asas
+$db_user = "username_database_anda";  // Contoh: linuserdb_admin
 $db_pass = "password_database_anda";  // Password user database MySQL Anda
 
 // Akun Super Admin Utama (Permanen - memiliki akses penuh hapus log, kelola user, & Wipe DB)
