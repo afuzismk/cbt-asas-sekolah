@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Vault - Kontrol Database CBT SMKN 7</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+            background-color: #060b16;
+            color: #e2e8f0;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+        }
+
+        /* Latar belakang grid halus bertema command center */
+        .vault-grid-bg {
+            background-image:
+                radial-gradient(circle at 18% 15%, rgba(16, 185, 129, 0.14), transparent 36%),
+                radial-gradient(circle at 82% 80%, rgba(239, 68, 68, 0.12), transparent 38%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        .fade-in { animation: fadeIn 0.35s ease-out both; }
+        .zoom-in { animation: zoomIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #10b981; }
+    </style>
+</head>
+<body class="min-h-screen vault-grid-bg text-slate-100 flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
+
+    <!-- WADAH NOTIFIKASI TOAST -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[300] flex flex-col gap-2.5 pointer-events-none max-w-sm w-[calc(100%-2rem)]"></div>
+
+    <!-- ==================================================================== -->
+    <!-- GERBANG LOGIN KHUSUS SUPER ADMIN (SECURITY VAULT GATE)               -->
+    <!-- ==================================================================== -->
+    <div id="login-overlay" class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#060b16]/95 backdrop-blur-md">
+        <div class="w-full max-w-[400px] glass-panel border border-slate-700/80 rounded-3xl shadow-[0_25px_70px_-15px_rgba(0,0,0,0.8)] overflow-hidden zoom-in relative">
+            <!-- Garis Aksen Atas -->
+            <div class="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-orange-500 to-red-600"></div>
+
+            <div class="p-6 sm:p-7">
+                <!-- Ikon & Judul Vault -->
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 mx-auto mb-3.5 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-emerald-500/40 shadow-lg shadow-emerald-950/60 flex items-center justify-center relative">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhpqLVOK2y7Wi6WDmxn2VywqD5Ny6KnSrHxgR0p3zLNWiTyFmWduiDYeBq_gmTdf5xqXgV58TfbAGHovV4MoHOwr7sfYwz4PKtf-EDvYArbf_vgj2rFMehEPun3yDvmXFrKN3moedRKu9sIe9FI5Co1Txi2thvIJfZfnUfoyz5pRXg8McajgO8ZyNKCKpFc/s472/icon.png" alt="Logo SMKN 7" class="w-10 h-10 object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-400 hidden"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                        <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-red-500 border-2 border-slate-900 animate-pulse"></span>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 text-[10px] font-extrabold uppercase tracking-widest mb-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Restricted Vault Area
+                    </span>
+                    <h1 class="text-xl font-extrabold text-white tracking-tight">Super Admin Database Control</h1>
+                    <p class="text-xs text-slate-400 mt-1">SMKN 7 Kabupaten Tangerang • Pemeliharaan & Reset MySQL</p>
+                </div>
+
+                <!-- Peringatan Hak Akses -->
+                <div class="mb-5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-2.5 text-[11.5px] text-amber-200/90 leading-relaxed">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-amber-400 shrink-0 mt-0.5"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <span>Akses dikunci oleh sesi server PHP. Hanya akun <strong class="text-white">Super Admin Utama</strong> yang diizinkan membuka brankas ini.</span>
+                </div>
+
+                <!-- Form Login -->
+                <form id="vault-login-form" class="space-y-3.5" onsubmit="event.preventDefault(); loginSuperAdmin();">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Username Super Admin</label>
+                        <div class="relative">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            <input type="text" id="sa-user" placeholder="admin" required autocomplete="username" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 outline-none text-sm font-bold text-white placeholder-slate-500 transition-all">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Password Kunci Keamanan</label>
+                        <div class="relative">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <input type="password" id="sa-pass" placeholder="••••••••••••" required autocomplete="current-password" class="w-full pl-10 pr-11 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 outline-none text-sm font-bold text-white placeholder-slate-500 tracking-widest transition-all">
+                            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-emerald-400 transition-colors" title="Tampilkan Password">
+                                <svg id="sa-eye-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn-sa-login" class="w-full mt-2 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-900/40 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+                        <span>Buka Brankas Database</span>
+                    </button>
+                </form>
+
+                <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+                    <a href="admin_interaktif.html" class="hover:text-emerald-400 transition-colors flex items-center gap-1 font-semibold">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                        Kembali ke Dashboard Admin
+                    </a>
+                    <span class="font-mono-code text-[10px] text-slate-600">PHP Session Protected</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- PANEL UTAMA SUPER ADMIN DATABASE CONTROL                             -->
+    <!-- ==================================================================== -->
+    <div id="main-panel" class="hidden flex-col min-h-screen w-full fade-in">
+
+        <!-- TOP NAVIGATION BAR -->
+        <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/90 px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-orange-500 p-[1px] shadow-lg shadow-emerald-950/60 shrink-0">
+                        <div class="w-full h-full rounded-[11px] bg-slate-950 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-400"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-sm sm:text-base font-extrabold text-white tracking-tight">Super Admin Database Vault</h1>
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold font-mono-code flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> ONLINE
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Kontrol Pembersihan & Pemeliharaan Database CBT SMKN 7</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800">
+                        <div class="w-6 h-6 rounded-lg bg-emerald-600 text-white font-black text-[11px] flex items-center justify-center" id="nav-sa-avatar">S</div>
+                        <div class="leading-tight">
+                            <p class="text-[11px] font-bold text-slate-200" id="nav-sa-name">Super Admin</p>
+                            <p class="text-[9px] font-bold text-emerald-400 uppercase">Akses Penuh</p>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="loadVaultStats()" id="btn-sync-vault" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                        <span>Sync Data</span>
+                    </button>
+
+                    <a href="admin_interaktif.html" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                        <span class="hidden sm:inline">Dashboard</span>
+                    </a>
+
+                    <button type="button" onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-400 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- KONTEN UTAMA -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+            <!-- BANNER PROTOKOL KEAMANAN -->
+            <section class="rounded-2xl bg-gradient-to-r from-red-950/60 via-slate-900/90 to-slate-900/90 border border-red-500/30 p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-lg">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-white">Protokol Pembersihan Permanen (TRUNCATE)</h2>
+                        <p class="text-xs text-slate-300 mt-1 leading-relaxed max-w-3xl">
+                            Setiap operasi di halaman ini menghapus baris data secara permanen di MySQL dan <strong class="text-red-300">tidak dapat dibatalkan (Undo)</strong>. Pastikan Bapak sudah melakukan <strong class="text-emerald-300">Export Excel Rekap Nilai</strong> atau backup SQL di phpMyAdmin sebelum menjalankan pembersihan.
+                        </p>
+                    </div>
+                </div>
+                <div class="text-left md:text-right shrink-0">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Terakhir Sinkron</p>
+                    <p id="last-sync-time" class="text-xs font-mono-code font-bold text-emerald-400 mt-0.5">--:--:--</p>
+                </div>
+            </section>
+
+            <!-- LIVE TELEMETRI DATABASE (JUMLAH BARIS REAL-TIME) -->
+            <section>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Telemetri Tabel MySQL (Real-Time)
+                    </h3>
+                    <span class="text-[11px] text-slate-500 font-mono-code">Endpoint: api.php</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <div class="glass-panel border border-slate-800 hover:border-amber-500/40 rounded-2xl p-4 transition-all">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Rekap Jawaban</p>
+                        <p id="stat-jawaban" class="text-2xl font-black font-mono-code text-amber-400 mt-1">0</p>
+                        <p class="text-[10px] font-mono-code text-slate-500 mt-1 truncate">jawaban_siswa</p>
+                    </div>
+
+                    <div class="glass-panel border border-slate-800 hover:border-teal-500/40 rounded-2xl p-4 transition-all">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">HP Terkunci</p>
+                        <p id="stat-devices" class="text-2xl font-black font-mono-code text-teal-400 mt-1">0</p>
+                        <p class="text-[10px] font-mono-code text-slate-500 mt-1 truncate">sesi_perangkat_siswa</p>
+                    </div>
+
+                    <div class="glass-panel border border-slate-800 hover:border-orange-500/40 rounded-2xl p-4 transition-all">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Data Siswa</p>
+                        <p id="stat-siswa" class="text-2xl font-black font-mono-code text-orange-400 mt-1">0</p>
+                        <p class="text-[10px] font-mono-code text-slate-500 mt-1 truncate">data_siswa</p>
+                    </div>
+
+                    <div class="glass-panel border border-slate-800 hover:border-blue-500/40 rounded-2xl p-4 transition-all">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Jadwal Ujian</p>
+                        <p id="stat-jadwal" class="text-2xl font-black font-mono-code text-blue-400 mt-1">0</p>
+                        <p class="text-[10px] font-mono-code text-slate-500 mt-1 truncate">jadwal_ujian</p>
+                    </div>
+
+                    <div class="glass-panel border border-slate-800 hover:border-purple-500/40 rounded-2xl p-4 transition-all">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Bank Soal</p>
+                        <p id="stat-banksoal" class="text-2xl font-black font-mono-code text-purple-400 mt-1">0</p>
+                        <p class="text-[10px] font-mono-code text-slate-500 mt-1 truncate">bank_soal</p>
+                    </div>
+
+                    <div class="glass-panel border border-slate-800 hover:border-emerald-500/40 rounded-2xl p-4 transition-all">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Master Mapel</p>
+                        <p id="stat-mapel" class="text-2xl font-black font-mono-code text-emerald-400 mt-1">0</p>
+                        <p class="text-[10px] font-mono-code text-slate-500 mt-1 truncate">data_mapel</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3 ZONA UTAMA PEMBERSIHAN DATABASE (BERTINGKAT) -->
+            <section>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-orange-500"></span> Zona Pembersihan Database Bertingkat
+                    </h3>
+                    <span class="text-[11px] text-slate-400">Dilindungi Verifikasi Ketik Frasa</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+                    <!-- LEVEL 1: BERSIHKAN NILAI & SESI HP -->
+                    <div class="glass-panel border border-amber-500/30 hover:border-amber-400/60 rounded-2xl p-5 flex flex-col justify-between transition-all shadow-xl relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 to-yellow-500"></div>
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">Level 1 • Pasca Simulasi</span>
+                                <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                                </div>
+                            </div>
+
+                            <h4 class="text-lg font-extrabold text-white mb-1.5">Reset Nilai & Kunci HP</h4>
+                            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                                Menghapus seluruh hasil ujian, status pengerjaan, diskualifikasi, dan melepas semua kunci perangkat HP siswa. Ideal setelah <strong class="text-amber-300">Simulasi / Uji Coba</strong> sebelum ujian utama dimulai.
+                            </p>
+
+                            <div class="space-y-2 mb-5 text-[11px]">
+                                <div class="p-2.5 rounded-xl bg-red-500/10 border border-red-500/20">
+                                    <p class="font-bold text-red-300 mb-1">Tabel yang Dikosongkan:</p>
+                                    <div class="flex flex-wrap gap-1.5 font-mono-code text-[10px]">
+                                        <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-200">jawaban_siswa</span>
+                                        <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-200">sesi_perangkat_siswa</span>
+                                    </div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                                    <p class="font-bold text-emerald-300">Tetap Aman:</p>
+                                    <p class="text-emerald-200/80 text-[10.5px] mt-0.5">Data Siswa, Master Mapel, Jadwal, Bank Soal, & Akun Admin.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="openWipeModal('nilai')" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-900/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                            Eksekusi Reset Nilai & HP
+                        </button>
+                    </div>
+
+                    <!-- LEVEL 2: BERSIHKAN DATA SISWA (PERGANTIAN TAHUN AJARAN) -->
+                    <div class="glass-panel border border-orange-500/35 hover:border-orange-400/70 rounded-2xl p-5 flex flex-col justify-between transition-all shadow-xl relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 to-red-500"></div>
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-300 text-[10px] font-extrabold uppercase tracking-wider">Level 2 • Ganti Tahun Ajaran</span>
+                                <div class="w-10 h-10 rounded-xl bg-orange-500/15 text-orange-400 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="8" x2="22" y2="13"/><line x1="22" y1="8" x2="17" y2="13"/></svg>
+                                </div>
+                            </div>
+
+                            <h4 class="text-lg font-extrabold text-white mb-1.5">Hapus Data Siswa & Nilai</h4>
+                            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                                Menghapus seluruh daftar NIS siswa beserta riwayat ujian dan sesi perangkatnya. Cocok digunakan saat <strong class="text-orange-300">Kenaikan Kelas / Tahun Ajaran Baru</strong> agar siap impor Excel siswa baru.
+                            </p>
+
+                            <div class="space-y-2 mb-5 text-[11px]">
+                                <div class="p-2.5 rounded-xl bg-red-500/10 border border-red-500/20">
+                                    <p class="font-bold text-red-300 mb-1">Tabel yang Dikosongkan:</p>
+                                    <div class="flex flex-wrap gap-1.5 font-mono-code text-[10px]">
+                                        <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-200">data_siswa</span>
+                                        <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-200">jawaban_siswa</span>
+                                        <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-200">sesi_perangkat_siswa</span>
+                                    </div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                                    <p class="font-bold text-emerald-300">Tetap Aman:</p>
+                                    <p class="text-emerald-200/80 text-[10.5px] mt-0.5">Bank Soal, Master Mapel, Jadwal Ujian, & Akun Admin.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="openWipeModal('siswa')" class="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-white font-extrabold text-xs shadow-lg shadow-orange-950/50 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="8" x2="22" y2="13"/><line x1="22" y1="8" x2="17" y2="13"/></svg>
+                            Eksekusi Hapus Siswa & Nilai
+                        </button>
+                    </div>
+
+                    <!-- LEVEL 3: FACTORY HARD RESET TOTAL -->
+                    <div class="glass-panel border border-red-500/45 hover:border-red-400 rounded-2xl p-5 flex flex-col justify-between transition-all shadow-xl shadow-red-950/20 relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-600 via-rose-500 to-red-700"></div>
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-2.5 py-1 rounded-lg bg-red-500/20 border border-red-500/40 text-red-300 text-[10px] font-extrabold uppercase tracking-wider">Level 3 • Danger Zone</span>
+                                <div class="w-10 h-10 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                </div>
+                            </div>
+
+                            <h4 class="text-lg font-extrabold text-white mb-1.5">Factory Hard Reset Total</h4>
+                            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                                Mengosongkan <strong class="text-red-300">seluruh database ujian</strong> (Siswa, Mapel, Jadwal, Bank Soal, Nilai, & Sesi HP) kembali ke kondisi nol layaknya instalasi baru. Gunakan dengan kehati-hatian ekstra.
+                            </p>
+
+                            <div class="space-y-2 mb-5 text-[11px]">
+                                <div class="p-2.5 rounded-xl bg-red-500/15 border border-red-500/30">
+                                    <p class="font-bold text-red-300 mb-1">6 Tabel Utama Dikosongkan:</p>
+                                    <div class="flex flex-wrap gap-1.5 font-mono-code text-[10px]">
+                                        <span class="px-1.5 py-0.5 rounded bg-red-500/25 text-red-200">jawaban_siswa</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-red-500/25 text-red-200">sesi_perangkat_siswa</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-red-500/25 text-red-200">bank_soal</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-red-500/25 text-red-200">jadwal_ujian</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-red-500/25 text-red-200">data_siswa</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-red-500/25 text-red-200">data_mapel</span>
+                                    </div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700">
+                                    <p class="font-bold text-slate-300">Tetap Aman:</p>
+                                    <p class="text-slate-400 text-[10.5px] mt-0.5">Akun Login Admin/Panitia & Catatan Audit Log.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="openWipeModal('semua')" class="w-full py-3 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-extrabold text-xs shadow-lg shadow-red-950/60 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+                            Eksekusi Hard Reset Total
+                        </button>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- PEMELIHARAAN LOG & KONSOL AUDIT REAL-TIME -->
+            <section class="grid grid-cols-1 lg:grid-cols-5 gap-4 pb-6">
+
+                <!-- PANEL PEMBERSIHAN LOG -->
+                <div class="lg:col-span-2 glass-panel border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4">
+                    <div>
+                        <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-blue-500"></span> Pemeliharaan Log Sistem
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="text-xs font-extrabold text-white">Log Aktivitas Admin</p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5"><span id="stat-admin-logs" class="font-mono-code font-bold text-blue-400">0</span> catatan tersimpan</p>
+                                </div>
+                                <button type="button" onclick="openWipeModal('log_admin')" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-300 border border-slate-700 hover:border-red-500/40 text-[11px] font-bold transition-colors shrink-0">
+                                    Bersihkan
+                                </button>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="text-xs font-extrabold text-white">Log Aktivitas Siswa</p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5"><span id="stat-siswa-logs" class="font-mono-code font-bold text-teal-400">0</span> catatan tersimpan</p>
+                                </div>
+                                <button type="button" onclick="openWipeModal('log_siswa')" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-300 border border-slate-700 hover:border-red-500/40 text-[11px] font-bold transition-colors shrink-0">
+                                    Bersihkan
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-800 text-[11px] text-slate-500 flex items-center justify-between">
+                        <span>Akun Admin Terdaftar: <strong id="stat-admin-users" class="text-slate-300 font-mono-code">0</strong></span>
+                        <span>SMKN 7 Kab. Tangerang</span>
+                    </div>
+                </div>
+
+                <!-- KONSOL EKSEKUSI SESI (TERMINAL AUDIT) -->
+                <div class="lg:col-span-3 glass-panel border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-3 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                            <span class="text-[11px] font-mono-code font-bold text-slate-400 ml-1">vault-execution-console.log</span>
+                        </div>
+                        <button type="button" onclick="clearConsole()" class="text-[10px] font-mono-code text-slate-500 hover:text-slate-300 transition-colors">Clear Output</button>
+                    </div>
+                    <div id="vault-console" class="p-4 bg-[#030712]/90 font-mono-code text-[11px] leading-relaxed h-48 overflow-y-auto custom-scroll space-y-1.5 text-slate-300">
+                        <p class="text-emerald-400">[SYSTEM] Menunggu autentikasi Super Admin...</p>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- MODAL KONFIRMASI GANDA (TYPED VERIFICATION PHRASE)                   -->
+    <!-- ==================================================================== -->
+    <div id="wipe-confirm-modal" class="fixed inset-0 z-[250] bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="w-full max-w-md glass-panel border border-red-500/40 rounded-3xl shadow-2xl overflow-hidden zoom-in">
+            <div class="px-6 py-4 bg-red-500/15 border-b border-red-500/25 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <div>
+                        <h3 id="modal-wipe-title" class="text-sm font-extrabold text-white">Konfirmasi Pembersihan</h3>
+                        <p class="text-[10px] text-red-300 font-semibold uppercase tracking-wider">Aksi Permanen • Tidak Bisa Dibatalkan</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeWipeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <p id="modal-wipe-desc" class="text-xs text-slate-300 leading-relaxed"></p>
+
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Target Tabel MySQL:</p>
+                    <div id="modal-wipe-tables" class="flex flex-wrap gap-1.5 font-mono-code text-[10.5px]"></div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">
+                        Ketik frasa <strong id="modal-wipe-keyword" class="font-mono-code text-red-400 bg-red-500/15 px-1.5 py-0.5 rounded border border-red-500/30">HAPUS</strong> untuk membuka kunci tombol eksekusi:
+                    </label>
+                    <input type="text" id="modal-wipe-input" placeholder="Ketik frasa di atas..." autocomplete="off" oninput="validateWipeKeyword()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-red-500 focus:ring-4 focus:ring-red-500/15 outline-none font-mono-code font-bold text-sm text-white uppercase tracking-wider">
+                </div>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeWipeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition-colors">
+                        Batal
+                    </button>
+                    <button type="button" id="btn-execute-wipe" onclick="executeWipeAction()" disabled class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-extrabold text-xs shadow-lg transition-all flex items-center justify-center gap-1.5">
+                        <span>Jalankan Penghapusan</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ====================================================================
+         * LOGIKA SUPER ADMIN DATABASE CONTROL (TERINTEGRASI DENGAN api.php)
+         * ====================================================================
+         */
+        const API_URL = "api.php";
+
+        let currentSuperAdmin = null;
+        let pendingWipeConfig = null;
+
+        // Definisi konfigurasi untuk setiap jenis pembersihan database
+        const WIPE_PROFILES = {
+            nilai: {
+                title: "Reset Nilai & Kunci HP Siswa",
+                desc: "Seluruh jawaban siswa, skor, status diskualifikasi, dan kunci perangkat (1 NIS = 1 HP) akan dihapus permanen. Data siswa, jadwal, dan bank soal tetap aman.",
+                tables: ["jawaban_siswa", "sesi_perangkat_siswa"],
+                keyword: "HAPUS NILAI",
+                action: "formatDatabase",
+                payload: { action: "formatDatabase", type: "nilai" },
+                logMessage: "Super Admin Vault: Menjalankan Reset Nilai & Kunci Perangkat HP (jawaban_siswa, sesi_perangkat_siswa)"
+            },
+            siswa: {
+                title: "Hapus Data Siswa & Riwayat Nilai",
+                desc: "Seluruh data master NIS siswa beserta riwayat jawaban dan kunci HP akan dikosongkan. Gunakan hanya untuk pergantian tahun ajaran baru.",
+                tables: ["data_siswa", "jawaban_siswa", "sesi_perangkat_siswa"],
+                keyword: "HAPUS SISWA",
+                action: "formatDatabase",
+                payload: { action: "formatDatabase", type: "siswa" },
+                logMessage: "Super Admin Vault: Menjalankan Reset Tahun Ajaran (data_siswa, jawaban_siswa, sesi_perangkat_siswa)"
+            },
+            semua: {
+                title: "Factory Hard Reset Database Total",
+                desc: "PERINGATAN TINGKAT TINGGI: Seluruh 6 tabel utama CBT (Mapel, Siswa, Jadwal, Bank Soal, Nilai, dan Sesi HP) akan dikosongkan total!",
+                tables: ["jawaban_siswa", "sesi_perangkat_siswa", "bank_soal", "jadwal_ujian", "data_siswa", "data_mapel"],
+                keyword: "RESET SEMUA",
+                action: "formatDatabase",
+                payload: { action: "formatDatabase", type: "semua" },
+                logMessage: "Super Admin Vault: Menjalankan Factory Hard Reset Total (6 tabel utama CBT dikosongkan)"
+            },
+            log_admin: {
+                title: "Bersihkan Log Aktivitas Admin",
+                desc: "Seluruh riwayat aktivitas login dan perubahan data admin akan dikosongkan dari tabel log admin.",
+                tables: ["admin_activity_logs"],
+                keyword: "HAPUS LOG ADMIN",
+                action: "clearActivityLogs",
+                payload: { action: "clearActivityLogs" },
+                logMessage: "Super Admin Vault: Membersihkan seluruh riwayat admin_activity_logs"
+            },
+            log_siswa: {
+                title: "Bersihkan Log Aktivitas Siswa",
+                desc: "Seluruh riwayat log aktivitas siswa akan dikosongkan. Status kunci HP siswa yang sedang aktif tetap aman.",
+                tables: ["siswa_activity_logs"],
+                keyword: "HAPUS LOG SISWA",
+                action: "clearSiswaLogs",
+                payload: { action: "clearSiswaLogs" },
+                logMessage: "Super Admin Vault: Membersihkan seluruh riwayat siswa_activity_logs"
+            }
+        };
+
+        /**
+         * Menampilkan notifikasi toast modern tanpa alert()
+         */
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            if (!container) return;
+
+            const colors = {
+                success: "bg-emerald-600 border-emerald-400/40 text-white",
+                error: "bg-red-600 border-red-400/40 text-white",
+                warning: "bg-amber-500 border-amber-300/50 text-slate-950"
+            };
+
+            const toast = document.createElement("div");
+            toast.className = `px-4 py-3 rounded-xl border shadow-2xl text-xs font-bold flex items-center gap-2.5 fade-in pointer-events-auto ${colors[type] || colors.success}`;
+            toast.innerHTML = `<span class="leading-snug">${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.3s ease";
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        /**
+         * Menambahkan baris log ke konsol visual di halaman Vault
+         */
+        function appendConsole(message, level = "info") {
+            const box = document.getElementById("vault-console");
+            if (!box) return;
+            const time = new Date().toLocaleTimeString("id-ID", { hour12: false });
+            const colorMap = {
+                info: "text-slate-300",
+                success: "text-emerald-400",
+                warn: "text-amber-400",
+                error: "text-red-400"
+            };
+            const p = document.createElement("p");
+            p.className = colorMap[level] || colorMap.info;
+            p.textContent = `[${time}] ${message}`;
+            box.appendChild(p);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function clearConsole() {
+            const box = document.getElementById("vault-console");
+            if (box) box.innerHTML = `<p class="text-slate-500">[SYSTEM] Output konsol dibersihkan.</p>`;
+        }
+
+        /**
+         * Toggle lihat/sembunyikan password di form login
+         */
+        function togglePasswordVisibility() {
+            const input = document.getElementById("sa-pass");
+            if (!input) return;
+            input.type = input.type === "password" ? "text" : "password";
+        }
+
+        /**
+         * Deteksi singkat browser & OS untuk audit log
+         */
+        function detectDevice() {
+            const ua = navigator.userAgent;
+            let b = "Browser";
+            if (ua.includes("Edg")) b = "Edge";
+            else if (ua.includes("Chrome")) b = "Chrome";
+            else if (ua.includes("Firefox")) b = "Firefox";
+            else if (ua.includes("Safari")) b = "Safari";
+
+            let os = "Desktop";
+            if (ua.includes("Android")) os = "Android";
+            else if (ua.includes("iPhone") || ua.includes("iPad")) os = "iOS";
+            else if (ua.includes("Windows")) os = "Windows";
+            else if (ua.includes("Mac")) os = "MacOS";
+
+            return `${b} • ${os}`;
+        }
+
+        /**
+         * Login Super Admin dan verifikasi ketat peran "Super Admin"
+         */
+        async function loginSuperAdmin() {
+            const username = document.getElementById("sa-user").value.trim();
+            const password = document.getElementById("sa-pass").value.trim();
+            const btn = document.getElementById("btn-sa-login");
+
+            if (!username || !password) {
+                showToast("Username dan Password wajib diisi!", "error");
+                return;
+            }
+
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span> <span>Memverifikasi Brankas...</span>`;
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: "adminLogin", username, password })
+                });
+                const data = await res.json();
+
+                if (data.status === "success") {
+                    const isSA = String(data.role || "").trim().toLowerCase() === "super admin";
+                    if (!isSA) {
+                        // Paksa hapus sesi jika bukan Super Admin
+                        await fetch(API_URL, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ action: "adminLogout" })
+                        }).catch(() => {});
+                        showToast("Akses ditolak! Panel Vault hanya untuk Admin Utama (Super Admin).", "error");
+                        return;
+                    }
+
+                    currentSuperAdmin = {
+                        username,
+                        nama: data.nama || "Administrator Utama",
+                        role: data.role
+                    };
+
+                    document.getElementById("nav-sa-name").innerText = currentSuperAdmin.nama;
+                    document.getElementById("nav-sa-avatar").innerText = currentSuperAdmin.nama.charAt(0).toUpperCase();
+
+                    document.getElementById("login-overlay").classList.add("hidden");
+                    document.getElementById("main-panel").classList.remove("hidden");
+                    document.getElementById("main-panel").classList.add("flex");
+
+                    appendConsole(`Autentikasi berhasil sebagai ${currentSuperAdmin.nama} (${currentSuperAdmin.role}).`, "success");
+                    showToast("Akses Brankas Database Super Admin terbuka!", "success");
+                    await loadVaultStats();
+                } else {
+                    showToast(data.message || "Username atau Password salah!", "error");
+                }
+            } catch (err) {
+                showToast("Gagal terhubung ke server api.php.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        /**
+         * Mengambil jumlah baris tabel real-time dari api.php?action=getAdminData
+         */
+        async function loadVaultStats() {
+            const btnSync = document.getElementById("btn-sync-vault");
+            if (btnSync) btnSync.disabled = true;
+
+            try {
+                const res = await fetch(`${API_URL}?action=getAdminData&_t=${Date.now()}`);
+                if (res.status === 401 || res.status === 403) {
+                    handleSessionExpired();
+                    return;
+                }
+
+                const data = await res.json();
+                if (data.status === "success") {
+                    const countJawaban = (data.jawaban || []).length;
+                    const countDevices = (data.lockedDevices || []).length;
+                    const countSiswa = (data.siswa || []).length;
+                    const countJadwal = (data.jadwal || []).length;
+                    const countBankSoal = (data.banksoal || []).length;
+                    const countMapel = (data.mapel || []).length;
+                    const countAdminLogs = (data.activityLogs || []).length;
+                    const countSiswaLogs = (data.siswaLogs || []).length;
+                    const countAdminUsers = (data.adminUsers || []).length + 1; // +1 akun root api.php
+
+                    document.getElementById("stat-jawaban").innerText = countJawaban.toLocaleString("id-ID");
+                    document.getElementById("stat-devices").innerText = countDevices.toLocaleString("id-ID");
+                    document.getElementById("stat-siswa").innerText = countSiswa.toLocaleString("id-ID");
+                    document.getElementById("stat-jadwal").innerText = countJadwal.toLocaleString("id-ID");
+                    document.getElementById("stat-banksoal").innerText = countBankSoal.toLocaleString("id-ID");
+                    document.getElementById("stat-mapel").innerText = countMapel.toLocaleString("id-ID");
+                    document.getElementById("stat-admin-logs").innerText = countAdminLogs.toLocaleString("id-ID");
+                    document.getElementById("stat-siswa-logs").innerText = countSiswaLogs.toLocaleString("id-ID");
+                    document.getElementById("stat-admin-users").innerText = countAdminUsers.toLocaleString("id-ID");
+
+                    document.getElementById("last-sync-time").innerText = new Date().toLocaleTimeString("id-ID", { hour12: false }) + " WIB";
+                    appendConsole(`Telemetri tersinkron: ${countSiswa} siswa, ${countJawaban} jawaban, ${countDevices} HP terkunci, ${countBankSoal} bank soal.`, "info");
+                } else {
+                    showToast(data.message || "Gagal memuat telemetri database.", "error");
+                }
+            } catch (err) {
+                appendConsole("ERROR: Gagal menghubungi api.php untuk telemetri.", "error");
+                showToast("Koneksi ke server terputus.", "error");
+            } finally {
+                if (btnSync) btnSync.disabled = false;
+            }
+        }
+
+        /**
+         * Membuka modal verifikasi ketik frasa sebelum penghapusan
+         */
+        function openWipeModal(profileKey) {
+            const cfg = WIPE_PROFILES[profileKey];
+            if (!cfg) return;
+
+            pendingWipeConfig = cfg;
+            document.getElementById("modal-wipe-title").innerText = cfg.title;
+            document.getElementById("modal-wipe-desc").innerText = cfg.desc;
+            document.getElementById("modal-wipe-keyword").innerText = cfg.keyword;
+            document.getElementById("modal-wipe-tables").innerHTML = cfg.tables
+                .map(tbl => `<span class="px-2 py-0.5 rounded bg-red-500/20 border border-red-500/30 text-red-200">${tbl}</span>`)
+                .join("");
+
+            const inputEl = document.getElementById("modal-wipe-input");
+            inputEl.value = "";
+            document.getElementById("btn-execute-wipe").disabled = true;
+
+            const modal = document.getElementById("wipe-confirm-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            setTimeout(() => inputEl.focus(), 60);
+        }
+
+        function closeWipeModal() {
+            const modal = document.getElementById("wipe-confirm-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            pendingWipeConfig = null;
+        }
+
+        function validateWipeKeyword() {
+            if (!pendingWipeConfig) return;
+            const typed = document.getElementById("modal-wipe-input").value.trim().toUpperCase();
+            const isMatch = typed === pendingWipeConfig.keyword;
+            document.getElementById("btn-execute-wipe").disabled = !isMatch;
+        }
+
+        /**
+         * Menjalankan perintah pembersihan ke api.php & mencatat audit log
+         */
+        async function executeWipeAction() {
+            if (!pendingWipeConfig) return;
+
+            const cfg = pendingWipeConfig;
+            const btn = document.getElementById("btn-execute-wipe");
+            const oriHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full"></span> <span>Memproses...</span>`;
+
+            appendConsole(`Menjalankan perintah [${cfg.title}] pada tabel: ${cfg.tables.join(", ")}...`, "warn");
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(cfg.payload)
+                });
+
+                if (res.status === 401 || res.status === 403) {
+                    closeWipeModal();
+                    handleSessionExpired();
+                    return;
+                }
+
+                const data = await res.json();
+                if (data.status === "success") {
+                    // Catat aktivitas ke log admin (kecuali saat membersihkan log admin sendiri)
+                    await fetch(API_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            action: "recordActivityLog",
+                            aktivitas: cfg.logMessage,
+                            perangkat: detectDevice()
+                        })
+                    }).catch(() => {});
+
+                    appendConsole(`BERHASIL: ${cfg.title} telah dieksekusi di MySQL.`, "success");
+                    showToast(`${cfg.title} berhasil dijalankan!`, "success");
+                    closeWipeModal();
+                    await loadVaultStats();
+                } else {
+                    appendConsole(`GAGAL: ${data.message || "Operasi ditolak server."}`, "error");
+                    showToast(data.message || "Gagal mengeksekusi penghapusan.", "error");
+                }
+            } catch (err) {
+                appendConsole(`ERROR JARINGAN: ${err.message}`, "error");
+                showToast("Error koneksi saat memproses database.", "error");
+            } finally {
+                btn.innerHTML = oriHtml;
+                validateWipeKeyword();
+            }
+        }
+
+        /**
+         * Penanganan jika sesi PHP Super Admin habis
+         */
+        function handleSessionExpired() {
+            showToast("Sesi Super Admin berakhir. Silakan login kembali.", "error");
+            document.getElementById("main-panel").classList.add("hidden");
+            document.getElementById("main-panel").classList.remove("flex");
+            document.getElementById("login-overlay").classList.remove("hidden");
+        }
+
+        /**
+         * Logout bersih dari server PHP
+         */
+        async function logoutAdmin() {
+            try {
+                await fetch(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: "adminLogout" })
+                });
+            } catch (e) {}
+            window.location.reload();
+        }
+    </script>
+</body>
+</html>
